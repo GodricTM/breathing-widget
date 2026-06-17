@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Breathe</title>
+<style>
+  :root { --accent: #59c8c8; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Helvetica Neue", Arial, system-ui, sans-serif;
+    color: #eaf6f6;
+    background: radial-gradient(130% 130% at 50% 50%, #0e1c22 0%, #081016 60%, #050a0e 100%);
+    height: 100vh; overflow: hidden; display: grid; place-items: center;
+  }
+  #stage { position: relative; display: grid; place-items: center; width: 100vh; height: 100vh; }
+  .ring {
+    position: absolute; border-radius: 50%;
+    border: 0.2vh solid color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  #orb {
+    width: 26vh; height: 26vh; border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%,
+      color-mix(in srgb, var(--accent) 85%, white) 0%, var(--accent) 45%,
+      color-mix(in srgb, var(--accent) 50%, #05080c) 100%);
+    box-shadow: 0 0 8vh color-mix(in srgb, var(--accent) 55%, transparent);
+    transform: scale(0.55);
+    will-change: transform;
+  }
+  #txt {
+    position: absolute; text-align: center;
+    font-size: 4.4vh; font-weight: 300; letter-spacing: .35vh;
+    text-transform: uppercase; opacity: .92;
+  }
+  #count { display: block; font-size: 7vh; font-weight: 600; margin-top: .6vh; opacity: .8; }
+</style>
+</head>
+<body>
+  <div id="stage">
+    <div class="ring" style="width:44vh;height:44vh"></div>
+    <div class="ring" style="width:60vh;height:60vh;opacity:.5"></div>
+    <div id="orb"></div>
+    <div id="txt">Breathe<span id="count"></span></div>
+  </div>
+<script>
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("accent")) document.documentElement.style.setProperty("--accent", qs.get("accent"));
+
+  // pattern = inhale,hold,exhale,hold (seconds). Presets via ?pattern=
+  const PRESETS = {
+    "box": [4, 4, 4, 4],
+    "478": [4, 7, 8, 0],
+    "calm": [5, 0, 5, 0],
+    "deep": [6, 2, 7, 0],
+  };
+  let pat = PRESETS[(qs.get("pattern") || "box").toLowerCase()] || PRESETS.box;
+  if (qs.get("inhale")) pat = [ +qs.get("inhale")||4, +qs.get("hold1")||0, +qs.get("exhale")||4, +qs.get("hold2")||0 ];
+
+  const orb = document.getElementById("orb");
+  const txt = document.getElementById("txt");
+  const count = document.getElementById("count");
+  const SMALL = 0.55, BIG = 1.55;
+
+  // phases: [label, seconds, targetScale]
+  function phases() {
+    const p = [];
+    if (pat[0] > 0) p.push(["Breathe in", pat[0], BIG]);
+    if (pat[1] > 0) p.push(["Hold", pat[1], BIG]);
+    if (pat[2] > 0) p.push(["Breathe out", pat[2], SMALL]);
+    if (pat[3] > 0) p.push(["Hold", pat[3], SMALL]);
+    return p;
+  }
+  const seq = phases();
+  let i = -1, endAt = 0, secs = 0;
+
+  function nextPhase() {
+    i = (i + 1) % seq.length;
+    const [label, dur, scale] = seq[i];
+    txt.firstChild.textContent = label;
+    orb.style.transition = `transform ${dur}s cubic-bezier(.37,0,.63,1)`;
+    orb.style.transform = `scale(${scale})`;
+    secs = dur; endAt = performance.now() + dur * 1000;
+    count.textContent = secs;
+  }
+
+  function tick(t) {
+    if (t >= endAt) nextPhase();
+    else {
+      const left = Math.ceil((endAt - t) / 1000);
+      if (left !== +count.textContent) count.textContent = left;
+    }
+    requestAnimationFrame(tick);
+  }
+  nextPhase();
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>

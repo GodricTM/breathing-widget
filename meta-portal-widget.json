@@ -1,0 +1,18 @@
+{
+  "name": "Breathe",
+  "description": "A calming breathing pacer - a glowing orb that grows and shrinks to guide your breath.",
+  "entry": "index.html",
+  "dwellSec": 60,
+  "aspect": "16:9",
+  "category": "Ambient",
+  "author": "GodricTM",
+  "screenshots": ["screenshot.png"],
+  "config": [
+    { "key": "pattern", "type": "select", "label": "Pattern",
+      "options": ["box", "478", "calm", "deep"], "default": "box",
+      "help": "box = 4-4-4-4, 478 = relax, calm = 5-5, deep = 6-2-7." },
+    { "key": "accent", "type": "text", "label": "Accent color (hex)", "default": "#59c8c8" }
+  ],
+  "urlParams": { "pattern": "{pattern}", "accent": "{accent}" },
+  "permissions": []
+}
